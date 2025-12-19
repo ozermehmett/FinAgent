@@ -4,6 +4,36 @@ Python backend for financial analysis using multi-agent architecture (LangChain 
 
 ## Quick Start
 
+### Option 1: Docker Compose (Recommended)
+
+1. Copy `.env.example` to `.env` and fill in your API keys:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+```
+OPENAI_API_KEY=your_openai_key
+NEWSAPI_KEY=your_newsapi_key
+```
+
+2. Build and run with Docker Compose:
+
+```bash
+docker-compose up --build
+```
+
+The API will be available at `http://localhost:8000`
+
+3. Stop the service:
+
+```bash
+docker-compose down
+```
+
+### Option 2: Local Development
+
 1. Copy `.env.example` to `.env` and fill in your API keys:
 
 ```bash
@@ -30,10 +60,10 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-4. Test the endpoint:
+## Testing
 
 ```bash
-curl -X POST http://127.0.0.1:8000/analyze \
+curl -X POST http://localhost:8000/analyze \
   -H "Content-Type: application/json" \
   -d '{"ticker": "AAPL"}'
 ```
@@ -48,6 +78,29 @@ finagent/
 ├── tools/            # Stock, financial, technical, sentiment, chart tools
 ├── core/             # Config loader and LangGraph orchestration
 └── models/           # Pydantic schemas
+```
+
+## Architecture
+
+5 agents run sequentially (data collection) then in parallel (technical, financial, sentiment) before report generation. Results are returned as JSON with embedded chart paths.
+
+## Docker Commands
+
+```bash
+# Build and start
+docker-compose up --build
+
+# Run in background
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop
+docker-compose down
+
+# Rebuild after code changes
+docker-compose up --build --force-recreate
 ```
 
 ## Architecture
