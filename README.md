@@ -21,7 +21,7 @@ NEWSAPI_KEY=your_newsapi_key
 2. Build and run with Docker Compose:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 The API will be available at `http://localhost:8000`
@@ -29,7 +29,7 @@ The API will be available at `http://localhost:8000`
 3. Stop the service:
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 ### Option 2: Local Development
@@ -88,19 +88,19 @@ finagent/
 
 ```bash
 # Build and start
-docker-compose up --build
+docker compose up --build
 
 # Run in background
-docker-compose up -d
+docker compose up -d
 
 # View logs
-docker-compose logs -f
+docker compose logs -f
 
 # Stop
-docker-compose down
+docker compose down
 
 # Rebuild after code changes
-docker-compose up --build --force-recreate
+docker compose up --build --force-recreate
 ```
 
 ## Architecture
