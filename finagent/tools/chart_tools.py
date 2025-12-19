@@ -1,4 +1,6 @@
 import os
+import matplotlib
+matplotlib.use("Agg")
 import mplfinance as mpf
 import pandas as pd
 from finagent.core.config import settings

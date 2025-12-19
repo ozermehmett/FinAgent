@@ -8,30 +8,42 @@ async def run(state: Dict[str, Any]):
     ticker = state["ticker"]
     hist = state.get("price_data", {}).get("history", {})
     charts = []
+    current_price = None
+
     if hist:
         df = pd.DataFrame(hist)
-        # ensure Date column exists
         if "Date" not in df.columns and "date" in df.columns:
-            df["Date"] = df["date"]
-        candlestick = chart_tools.save_candlestick_chart(df, ticker)
-        charts.append(candlestick)
+            df.rename(columns={"date": "Date"}, inplace=True)
+        if "Date" not in df.columns:
+            df["Date"] = pd.date_range(start="2020-01-01", periods=len(df), freq="D")
+
+        try:
+            candlestick = chart_tools.save_candlestick_chart(df, ticker)
+            charts.append(candlestick)
+        except Exception:
+            pass
+
         indicators = {}
         if state.get("technical_indicators"):
-            # attach a simplified RSI series if available
             try:
                 indicators["RSI"] = state["technical_indicators"]["RSI"]
             except Exception:
                 pass
-        ind_chart = chart_tools.save_indicator_chart(df, ticker, indicators)
-        charts.append(ind_chart)
+        try:
+            ind_chart = chart_tools.save_indicator_chart(df, ticker, indicators)
+            charts.append(ind_chart)
+        except Exception:
+            pass
 
-    # Summary placeholder
+        if "Close" in df.columns and len(df) > 0:
+            current_price = float(df["Close"].iloc[-1])
+
     summary = f"Analysis for {ticker} on {datetime.utcnow().date()}"
 
     final = {
         "ticker": ticker,
         "analysis_date": str(datetime.utcnow().date()),
-        "current_price": (df["Close"].iloc[-1] if hist else None),
+        "current_price": current_price,
         "financial_health": state.get("financial_health", {}),
         "technical_analysis": state.get("technical_indicators", {}),
         "sentiment": state.get("sentiment", {}),

@@ -9,4 +9,5 @@ mplfinance
 pandas
 python-dotenv
 pydantic
+pydantic-settings
 requests
