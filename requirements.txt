@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+langchain
+langgraph
+openai
+yfinance
+newsapi-python
+mplfinance
+pandas
+python-dotenv
+pydantic
+requests
