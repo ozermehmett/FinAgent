@@ -1,6 +1,6 @@
 import pandas as pd
 import numpy as np
-from typing import Dict, Any
+from typing import Dict, Any, List
 
 
 def calculate_sma(series: pd.Series, window: int) -> pd.Series:
@@ -37,3 +37,57 @@ def calculate_bollinger(series: pd.Series, window: int = 20, stds: int = 2) -> D
     upper = ma + (sd * stds)
     lower = ma - (sd * stds)
     return {"upper": upper, "middle": ma, "lower": lower}
+
+
+def detect_trend(series: pd.Series, window: int = 20) -> str:
+    if len(series) < window:
+        return "unknown"
+    recent = series.tail(window)
+    sma = recent.mean()
+    last = recent.iloc[-1]
+    slope = (recent.iloc[-1] - recent.iloc[0]) / window
+    
+    if slope > 0.5 and last > sma:
+        return "uptrend"
+    elif slope < -0.5 and last < sma:
+        return "downtrend"
+    else:
+        return "sideways"
+
+
+def find_support_resistance(series: pd.Series, window: int = 20) -> Dict[str, float]:
+    if len(series) < window:
+        return {"support": None, "resistance": None}
+    recent = series.tail(window * 3)
+    support = float(recent.min())
+    resistance = float(recent.max())
+    return {"support": round(support, 2), "resistance": round(resistance, 2)}
+
+
+def generate_technical_signals(close: pd.Series, rsi: pd.Series, macd_dict: Dict[str, pd.Series]) -> List[str]:
+    signals = []
+    if len(close) < 2:
+        return signals
+    
+    last_rsi = rsi.iloc[-1] if not pd.isna(rsi.iloc[-1]) else 50
+    last_macd = macd_dict["macd"].iloc[-1] if not pd.isna(macd_dict["macd"].iloc[-1]) else 0
+    last_signal = macd_dict["signal"].iloc[-1] if not pd.isna(macd_dict["signal"].iloc[-1]) else 0
+    
+    if last_rsi < 30:
+        signals.append("RSI oversold - potential buy")
+    elif last_rsi > 70:
+        signals.append("RSI overbought - potential sell")
+    
+    if last_macd > last_signal and len(macd_dict["macd"]) > 2:
+        prev_macd = macd_dict["macd"].iloc[-2]
+        prev_signal = macd_dict["signal"].iloc[-2]
+        if prev_macd <= prev_signal:
+            signals.append("MACD bullish crossover - buy signal")
+    
+    if last_macd < last_signal and len(macd_dict["macd"]) > 2:
+        prev_macd = macd_dict["macd"].iloc[-2]
+        prev_signal = macd_dict["signal"].iloc[-2]
+        if prev_macd >= prev_signal:
+            signals.append("MACD bearish crossover - sell signal")
+    
+    return signals

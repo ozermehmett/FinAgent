@@ -3,11 +3,15 @@ from finagent.tools import financial_tools
 
 
 async def run(state: Dict[str, Any]):
-    fin = state.get("financial_data", {})
+    info = state.get("company_info", {}).get("info", {})
+    
     ratios = {}
-    ratios.update(financial_tools.calculate_valuation_ratios(fin.get("financials", {})))
-    ratios.update(financial_tools.calculate_profitability_ratios(fin.get("financials", {})))
-    ratios.update(financial_tools.calculate_liquidity_ratios(fin.get("balance_sheet", {})))
-    ratios.update(financial_tools.calculate_leverage_ratios(fin.get("balance_sheet", {})))
+    ratios.update(financial_tools.calculate_valuation_ratios(info))
+    ratios.update(financial_tools.calculate_profitability_ratios(info))
+    ratios.update(financial_tools.calculate_liquidity_ratios(info))
+    ratios.update(financial_tools.calculate_leverage_ratios(info))
+    
+    score = financial_tools.financial_health_scorer(ratios)
+    
     state["financial_ratios"] = ratios
-    state["financial_health"] = {"score": financial_tools.financial_health_scorer(ratios), "ratios": ratios}
+    state["financial_health"] = {"score": score, "ratios": ratios}
