@@ -103,7 +103,54 @@ docker compose down
 docker compose up --build --force-recreate
 ```
 
+
+## Project Structure
+
+```
+finagent/
+├── agents/           # Data collection, technical, financial, sentiment, report agents
+├── tools/            # Stock, financial, technical, sentiment, chart tools
+├── core/             # Config loader and LangGraph orchestration
+└── models/           # Pydantic schemas
+```
+
+## Docker Commands
+
+```bash
+# Build and start
+docker compose up --build
+
+# Run in background
+docker compose up -d
+
+# View logs
+docker compose logs -f
+
+# Stop
+docker compose down
+
+# Rebuild after code changes
+docker compose up --build --force-recreate
+```
+
 ## Architecture
 
-5 agents run sequentially (data collection) then in parallel (technical, financial, sentiment) before report generation. Results are returned as JSON with embedded chart paths.
+```mermaid
+graph TD
+    Start([User Request]) --> DC
+    DC["Data Collection Agent<br/>yfinance, NewsAPI"]
+    DC --> Branch{Orchestrator}
 
+    subgraph Analysis_Agents [Parallel Analysis]
+        Branch --> Tech["Technical Agent<br/>RSI, MACD, Bollinger, Trend"]
+        Branch --> Fin["Financial Agent<br/>Valuation, Profitability, Liquidity"]
+        Branch --> Sent["Sentiment Agent<br/>GPT-4o-mini, Key Themes"]
+    end
+
+    Tech --> Rep
+    Fin  --> Rep
+    Sent --> Rep
+
+    Rep["Report Generator Agent<br/>mplfinance, GPT-4o-mini"]
+    Rep --> End[/Final Analysis JSON + Charts/]
+```
